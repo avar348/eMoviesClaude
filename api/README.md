@@ -110,8 +110,9 @@ flow. Wiring lives in `src/Api/eMovies.Api/Extensions/AuthenticationExtensions.c
   `resource_access.{client}.roles`), which ASP.NET Core does not read natively.
   `KeycloakRolesClaimsTransformation` flattens both into standard role claims, so
   `[Authorize(Roles = …)]` and role-based policies work normally.
-- **Secure by default** — a fallback authorization policy protects every endpoint;
-  anonymous access is opt-in per action with `[AllowAnonymous]`.
+- **Secure by default** — a fallback authorization policy protects every endpoint. Every
+  controller action requires a signed-in caller; the only anonymous routes are the
+  `/health/live` and `/health/ready` probes used by container orchestration.
 - **Swagger** — signs in with authorization code + PKCE as its own public client.
 
 **Two URLs, on purpose.** Keycloak stamps whichever host was used into a token's `iss`

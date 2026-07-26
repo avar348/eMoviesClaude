@@ -16,7 +16,6 @@ public class GenresController(IGenreService genres) : ControllerBase
 {
     /// <summary>Lists genres.</summary>
     [HttpGet]
-    [AllowAnonymous]
     [ProducesResponseType<PagedResult<GenreDto>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<PagedResult<GenreDto>>> GetGenres(
         [FromQuery] PageQuery query,
@@ -25,7 +24,6 @@ public class GenresController(IGenreService genres) : ControllerBase
 
     /// <summary>Gets a single genre.</summary>
     [HttpGet("{id:guid}", Name = nameof(GetGenreById))]
-    [AllowAnonymous]
     [ProducesResponseType<GenreDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<GenreDto>> GetGenreById(Guid id, CancellationToken cancellationToken) =>

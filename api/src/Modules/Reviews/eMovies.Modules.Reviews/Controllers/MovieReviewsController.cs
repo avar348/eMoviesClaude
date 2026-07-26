@@ -1,7 +1,6 @@
 using eMovies.Modules.Reviews.Dtos;
 using eMovies.Modules.Reviews.Services;
 using eMovies.Shared.Models;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace eMovies.Modules.Reviews.Controllers;
@@ -15,7 +14,6 @@ public class MovieReviewsController(IReviewService reviews) : ControllerBase
 {
     /// <summary>Published reviews for one movie.</summary>
     [HttpGet("reviews")]
-    [AllowAnonymous]
     [ProducesResponseType<PagedResult<ReviewDto>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<PagedResult<ReviewDto>>> GetMovieReviews(
         Guid movieId,
@@ -31,7 +29,6 @@ public class MovieReviewsController(IReviewService reviews) : ControllerBase
     /// computed from approved reviews only.
     /// </summary>
     [HttpGet("rating")]
-    [AllowAnonymous]
     [ProducesResponseType<MovieRatingSummaryDto>(StatusCodes.Status200OK)]
     public async Task<ActionResult<MovieRatingSummaryDto>> GetMovieRating(
         Guid movieId,

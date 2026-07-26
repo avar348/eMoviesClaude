@@ -14,9 +14,8 @@ namespace eMovies.Modules.Catalog.Controllers;
 [Produces("application/json")]
 public class MoviesController(IMovieService movies) : ControllerBase
 {
-    /// <summary>Lists movies. Open to anonymous visitors; only staff may include inactive titles.</summary>
+    /// <summary>Lists movies. Only staff may include inactive titles.</summary>
     [HttpGet]
-    [AllowAnonymous]
     [ProducesResponseType<PagedResult<MovieDto>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<PagedResult<MovieDto>>> GetMovies(
         [FromQuery] MovieQuery query,
@@ -32,7 +31,6 @@ public class MoviesController(IMovieService movies) : ControllerBase
 
     /// <summary>Gets a single movie by id.</summary>
     [HttpGet("{id:guid}", Name = nameof(GetMovieById))]
-    [AllowAnonymous]
     [ProducesResponseType<MovieDetailDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<MovieDetailDto>> GetMovieById(Guid id, CancellationToken cancellationToken) =>
@@ -40,7 +38,6 @@ public class MoviesController(IMovieService movies) : ControllerBase
 
     /// <summary>Gets a single movie by its URL slug, e.g. <c>blade-runner-2049</c>.</summary>
     [HttpGet("by-slug/{slug}")]
-    [AllowAnonymous]
     [ProducesResponseType<MovieDetailDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<MovieDetailDto>> GetMovieBySlug(

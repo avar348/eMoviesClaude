@@ -15,11 +15,10 @@ namespace eMovies.Modules.Reviews.Controllers;
 public class ReviewsController(IReviewService reviews) : ControllerBase
 {
     /// <summary>
-    /// Lists reviews. Anonymous callers see published reviews; customers also see their own
-    /// pending or rejected ones; staff see everything and can filter by status.
+    /// Lists reviews. Customers see published reviews plus their own pending or rejected ones;
+    /// staff see everything and can filter by status.
     /// </summary>
     [HttpGet]
-    [AllowAnonymous]
     [ProducesResponseType<PagedResult<ReviewDto>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<PagedResult<ReviewDto>>> GetReviews(
         [FromQuery] ReviewQuery query,
@@ -28,7 +27,6 @@ public class ReviewsController(IReviewService reviews) : ControllerBase
 
     /// <summary>Gets a single review.</summary>
     [HttpGet("{id:guid}", Name = nameof(GetReviewById))]
-    [AllowAnonymous]
     [ProducesResponseType<ReviewDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ReviewDto>> GetReviewById(Guid id, CancellationToken cancellationToken) =>

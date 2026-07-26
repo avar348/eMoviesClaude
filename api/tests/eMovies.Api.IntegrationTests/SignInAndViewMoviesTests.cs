@@ -36,7 +36,7 @@ public sealed class SignInAndViewMoviesTests(CustomWebApplicationFactory factory
     }
 
     [Fact]
-    public async Task SignedInStaff_SeesInactiveMovies_AnonymousDoesNot()
+    public async Task SignedInStaff_SeesInactiveMovies_MemberDoesNot()
     {
         var inactive = NewMovie("Discontinued Title", isActive: false);
         await SeedAsync(inactive);
@@ -47,12 +47,24 @@ public sealed class SignInAndViewMoviesTests(CustomWebApplicationFactory factory
         var staffPage = await staffClient
             .GetFromJsonAsync<PagedResult<MovieDto>>("/api/movies?includeInactive=true");
 
-        using var anonymousClient = factory.CreateClient();
-        var anonymousPage = await anonymousClient
+        using var memberClient = factory.CreateClient();
+        memberClient.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", TestAuthHandler.MemberToken);
+        var memberPage = await memberClient
             .GetFromJsonAsync<PagedResult<MovieDto>>("/api/movies?includeInactive=true");
 
         Assert.Contains(staffPage!.Items, m => m.Title == inactive.Title);
-        Assert.DoesNotContain(anonymousPage!.Items, m => m.Title == inactive.Title);
+        Assert.DoesNotContain(memberPage!.Items, m => m.Title == inactive.Title);
+    }
+
+    [Fact]
+    public async Task AnonymousCaller_IsRejected()
+    {
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync("/api/movies");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     private async Task SeedAsync(params Movie[] movies)
