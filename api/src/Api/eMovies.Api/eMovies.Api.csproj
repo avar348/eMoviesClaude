@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>eMovies.Api</RootNamespace>
+    <UserSecretsId>emovies-api-modular-monolith</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
+    <PackageReference Include="Swashbuckle.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../Shared/eMovies.Shared/eMovies.Shared.csproj" />
+    <ProjectReference Include="../../Modules/Catalog/eMovies.Modules.Catalog/eMovies.Modules.Catalog.csproj" />
+    <ProjectReference Include="../../Modules/Identity/eMovies.Modules.Identity/eMovies.Modules.Identity.csproj" />
+    <ProjectReference Include="../../Modules/Rentals/eMovies.Modules.Rentals/eMovies.Modules.Rentals.csproj" />
+    <ProjectReference Include="../../Modules/Reviews/eMovies.Modules.Reviews/eMovies.Modules.Reviews.csproj" />
+  </ItemGroup>
+
+</Project>

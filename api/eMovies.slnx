@@ -1,0 +1,23 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Api/">
+    <Project Path="src/Api/eMovies.Api/eMovies.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Catalog/">
+    <Project Path="src/Modules/Catalog/eMovies.Modules.Catalog.Contracts/eMovies.Modules.Catalog.Contracts.csproj" />
+    <Project Path="src/Modules/Catalog/eMovies.Modules.Catalog/eMovies.Modules.Catalog.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Identity/">
+    <Project Path="src/Modules/Identity/eMovies.Modules.Identity/eMovies.Modules.Identity.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Rentals/">
+    <Project Path="src/Modules/Rentals/eMovies.Modules.Rentals/eMovies.Modules.Rentals.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Reviews/">
+    <Project Path="src/Modules/Reviews/eMovies.Modules.Reviews/eMovies.Modules.Reviews.csproj" />
+  </Folder>
+  <Folder Name="/src/Shared/">
+    <Project Path="src/Shared/eMovies.Shared/eMovies.Shared.csproj" />
+  </Folder>
+</Solution>

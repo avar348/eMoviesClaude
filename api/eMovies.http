@@ -1,0 +1,110 @@
+@keycloak = http://localhost:8080
+@api = http://localhost:5080
+@realm = emovies
+
+### Sign in as a customer (member.user / staff.user / admin.user, all "Password123!")
+# @name login
+POST {{keycloak}}/realms/{{realm}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=emovies-api&client_secret=dev-only-api-secret-change-me&username=member.user&password=Password123!
+
+###
+@token = {{login.response.body.access_token}}
+
+### ---------------------------------------------------------------- Catalog
+
+### Browse the catalog (anonymous)
+GET {{api}}/api/movies?page=1&pageSize=10&availableOnly=true
+
+### List the seeded genres (anonymous)
+GET {{api}}/api/genres
+
+### Add a movie (staff or admin only)
+POST {{api}}/api/movies
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Blade Runner 2049",
+  "synopsis": "A young blade runner uncovers a secret that could tip the balance.",
+  "releaseDate": "2017-10-06",
+  "durationMinutes": 164,
+  "rating": "R",
+  "language": "en",
+  "dailyRentalPrice": 3.50,
+  "copiesOwned": 4,
+  "genreIds": ["0194f6b0-0001-7000-8000-000000000004"]
+}
+
+### ---------------------------------------------------------------- Identity
+
+### Provision / fetch the caller's profile and token roles
+GET {{api}}/api/profiles/me
+Authorization: Bearer {{token}}
+
+### ---------------------------------------------------------------- Rentals
+
+### Rent a movie (replace the id with one from GET /api/movies)
+POST {{api}}/api/rentals
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "movieId": "00000000-0000-0000-0000-000000000000",
+  "days": 7
+}
+
+### My rentals
+GET {{api}}/api/rentals/mine
+Authorization: Bearer {{token}}
+
+### Return a rental
+POST {{api}}/api/rentals/00000000-0000-0000-0000-000000000000/return
+Authorization: Bearer {{token}}
+
+### ---------------------------------------------------------------- Reviews
+
+### Write a review — one per customer per movie, a second attempt returns 409
+POST {{api}}/api/reviews
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "movieId": "00000000-0000-0000-0000-000000000000",
+  "rating": 5,
+  "headline": "Still the best sequel ever made",
+  "body": "Gorgeous, patient and every bit the equal of the original."
+}
+
+### Published reviews for a movie (anonymous)
+GET {{api}}/api/movies/00000000-0000-0000-0000-000000000000/reviews
+
+### Average rating and star distribution (anonymous, approved reviews only)
+GET {{api}}/api/movies/00000000-0000-0000-0000-000000000000/rating
+
+### My review of a movie (204 when I have not reviewed it)
+GET {{api}}/api/reviews/mine?movieId=00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{token}}
+
+### Moderation queue — sign in as staff.user or admin.user first
+GET {{api}}/api/reviews/moderation-queue
+Authorization: Bearer {{token}}
+
+### Approve a review (staff / admin)
+POST {{api}}/api/reviews/00000000-0000-0000-0000-000000000000/approve
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "note": "Looks good." }
+
+### Reject a review (staff / admin) — the note is required
+POST {{api}}/api/reviews/00000000-0000-0000-0000-000000000000/reject
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "note": "Please remove the plot spoilers in the second paragraph." }
+
+### ---------------------------------------------------------------- Health
+
+GET {{api}}/health/ready

@@ -1,0 +1,207 @@
+{
+  "realm": "emovies",
+  "displayName": "eMovies",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": false,
+  "resetPasswordAllowed": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "verifyEmail": false,
+  "accessTokenLifespan": 1800,
+  "ssoSessionIdleTimeout": 3600,
+  "ssoSessionMaxLifespan": 36000,
+  "roles": {
+    "realm": [
+      {
+        "name": "emovies-admin",
+        "description": "Full access: catalog management, all rentals, review moderation and user administration."
+      },
+      {
+        "name": "emovies-staff",
+        "description": "Store staff: manages the catalog, sees all rentals, moderates reviews."
+      },
+      {
+        "name": "emovies-member",
+        "description": "Signed-in customer: rents movies and writes reviews."
+      }
+    ]
+  },
+  "defaultRole": {
+    "name": "default-roles-emovies",
+    "description": "Roles every new user gets, including customer access to eMovies.",
+    "composite": true,
+    "composites": {
+      "realm": [
+        "offline_access",
+        "uma_authorization",
+        "emovies-member"
+      ]
+    },
+    "clientRole": false
+  },
+  "clients": [
+    {
+      "clientId": "emovies-api",
+      "name": "eMovies API",
+      "description": "The ASP.NET Core modular monolith. Validates bearer tokens; never starts a login flow itself.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "bearerOnly": false,
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "secret": "dev-only-api-secret-change-me",
+      "protocolMappers": [
+        {
+          "name": "emovies-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "emovies-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "emovies-swagger",
+      "name": "eMovies Swagger UI",
+      "description": "Public client used by the Swagger UI for authorization code + PKCE sign-in.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:5080/*",
+        "https://localhost:7080/*",
+        "http://localhost:8081/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5080",
+        "https://localhost:7080",
+        "http://localhost:8081"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5080/*##https://localhost:7080/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "emovies-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "emovies-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "emovies-spa",
+      "name": "eMovies Front-end",
+      "description": "Public client for a browser front-end (React/Angular/Vue) talking to this API.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:3000/*",
+        "http://localhost:4200/*",
+        "http://localhost:5173/*"
+      ],
+      "webOrigins": [
+        "http://localhost:3000",
+        "http://localhost:4200",
+        "http://localhost:5173"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "emovies-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "emovies-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "admin.user",
+      "email": "admin@emovies.local",
+      "firstName": "Ada",
+      "lastName": "Admin",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Password123!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "emovies-admin",
+        "emovies-staff",
+        "emovies-member"
+      ]
+    },
+    {
+      "username": "staff.user",
+      "email": "staff@emovies.local",
+      "firstName": "Sam",
+      "lastName": "Staff",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Password123!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "emovies-staff",
+        "emovies-member"
+      ]
+    },
+    {
+      "username": "member.user",
+      "email": "member@emovies.local",
+      "firstName": "Mia",
+      "lastName": "Member",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Password123!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "emovies-member"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+name: emovies
+
+services:
+  postgres:
+    # Debian-based rather than -alpine: the Alpine build segfaults during initdb
+    # on some Apple Silicon / Docker Desktop combinations.
+    image: postgres:17
+    container_name: emovies-postgres
+    environment:
+      POSTGRES_USER: emovies
+      POSTGRES_PASSWORD: emovies
+      POSTGRES_DB: emovies
+    ports:
+      # Host port is configurable (see .env): a Postgres installed natively on the host
+      # binds 127.0.0.1:5432 and would otherwise shadow this container for "localhost".
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U emovies -d emovies"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3
+    container_name: emovies-keycloak
+    # start-dev keeps HTTP and the in-container H2 store; do not use it in production.
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: emovies
+      KC_DB_PASSWORD: emovies
+      KC_HEALTH_ENABLED: "true"
+      KC_HTTP_PORT: 8080
+    ports:
+      - "${KEYCLOAK_PORT:-8080}:8080"
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      # The Keycloak image ships no curl or wget, so speak HTTP to the management
+      # port with bash's /dev/tcp. KC_HEALTH_ENABLED above exposes /health/ready.
+      test:
+        - CMD
+        - bash
+        - -c
+        - 'exec 3<>/dev/tcp/127.0.0.1/9000; printf "GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n" >&3; cat <&3 | grep -q UP'
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: emovies-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: 8080
+      ConnectionStrings__Postgres: "Host=postgres;Port=5432;Database=emovies;Username=emovies;Password=emovies"
+      # The API reaches Keycloak by service name; users reach it on localhost. Keycloak
+      # stamps whichever host was used into the token issuer, so both are declared and
+      # both are accepted (see KeycloakOptions.ValidIssuers).
+      Keycloak__ServerUrl: "http://keycloak:8080"
+      Keycloak__PublicServerUrl: "http://localhost:8080"
+      Keycloak__Realm: emovies
+      Keycloak__ClientId: emovies-api
+      Keycloak__RequireHttpsMetadata: "false"
+      Keycloak__ValidateAudience: "true"
+      Database__MigrateOnStartup: "true"
+    ports:
+      - "${API_PORT:-8081}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
